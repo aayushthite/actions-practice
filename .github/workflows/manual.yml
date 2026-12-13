@@ -1,0 +1,45 @@
+name: Manual Greeting
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Who to greet
+        required: true
+        default: world
+      shout:
+        description: Print in uppercase?
+        type: boolean
+        default: false
+      target:
+        description: Target environment
+        type: choice
+        options: [dev, staging, prod]
+        default: dev
+
+permissions:
+  contents: read
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    env:
+      NAME: ${{ inputs.name }}
+    steps:
+      - name: Show run context
+        run: |
+          echo "Actor:  ${{ github.actor }}"
+          echo "Event:  ${{ github.event_name }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Commit: ${{ github.sha }}"
+
+      - name: Greet
+        run: echo "Hello, $NAME!"
+
+      - name: Shout
+        if: ${{ inputs.shout }}
+        run: echo "HELLO, $NAME!" | tr '[:lower:]' '[:upper:]'
+
+      - name: Production warning
+        if: inputs.target == 'prod'
+        run: echo "::warning::You selected prod"
