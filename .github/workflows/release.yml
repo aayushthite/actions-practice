@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/reusable-test.yml
+    with:
+      node-version: "20"
+
+  deploy-staging:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Fake deploy
+        env:
+          TARGET: ${{ vars.TARGET_NAME }}
+        run: echo "Deploying ${{ github.sha }} to $TARGET"
+
+  deploy-production:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Fake deploy
+        env:
+          TARGET: ${{ vars.TARGET_NAME }}
+        run: echo "Deploying ${{ github.sha }} to $TARGET"
