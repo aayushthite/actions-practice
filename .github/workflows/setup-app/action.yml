@@ -1,0 +1,17 @@
+name: Setup app
+description: Install Node and project dependencies
+
+inputs:
+  node-version:
+    description: Node version
+    default: "20"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+    - run: npm ci
+      shell: bash
