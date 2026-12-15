@@ -1,0 +1,30 @@
+name: Security Demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    env:
+      MY_SECRET: ${{ secrets.DEMO_SECRET }}
+    steps:
+      - name: Variable vs secret
+        run: |
+          echo "Mode (variable): ${{ vars.APP_MODE }}"
+          echo "Secret directly:  $MY_SECRET"
+
+      - name: Why masking is not magic
+        run: |
+          echo "Encoded: $(echo -n "$MY_SECRET" | base64)"
+
+      - name: Try to write with a read-only token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/issues \
+            -f title="Created by Actions" \
+            -f body="Hello from a workflow"
