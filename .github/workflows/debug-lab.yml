@@ -1,0 +1,32 @@
+name: Debug Lab
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dump the event context
+        env:
+          EVENT_JSON: ${{ toJSON(github.event) }}
+        run: echo "$EVENT_JSON"
+
+      - name: Grouped output
+        run: |
+          echo "::group::Files in repo"
+          ls -la
+          echo "::endgroup::"
+          echo "::notice::This is a notice annotation"
+          echo "::warning::This is a warning annotation"
+
+      - name: Write a job summary
+        run: |
+          echo "## Run report" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Triggered by: ${{ github.actor }}" >> "$GITHUB_STEP_SUMMARY"
